@@ -78,36 +78,31 @@ class SettingsDialog(QDialog):
             self.pdf_label.setText(f"PDF export location:\n{self.export_dir}")
 
     # ---------- DB ----------
+    
     def change_db_location(self):
-        new_path, _ = QFileDialog.getSaveFileName(
+        new_path, _ = QFileDialog.getOpenFileName(
             self,
-            "Select Database Location",
-            self.db_path,
+            "Select Existing Database",
+            os.path.dirname(self.db_path),
             "SQLite Database (*.db)"
         )
 
         if not new_path:
             return
 
-        # Ensure .db extension
-        if not new_path.endswith('.db'):
-            new_path += '.db'
-
         if os.path.abspath(new_path) == os.path.abspath(self.original_db_path):
-            return  # no-op
+            return
 
-        # Validate write access to the directory
-        new_dir = os.path.dirname(new_path)
-        if new_dir and not os.access(new_dir, os.W_OK):
+        if not os.path.isfile(new_path):
             QMessageBox.warning(
-                self,
-                "Permission Denied",
-                f"Cannot write to:\n{new_dir}\n\nPlease choose a different location."
+                self, "Database Not Found",
+                "The selected database file does not exist."
             )
             return
 
         self.db_path = new_path
         self.db_label.setText(f"Database location:\n{self.db_path}")
+
 
     def has_changes(self):
         """Check if user made any changes."""
